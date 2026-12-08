@@ -17,6 +17,8 @@ jobs:
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@nightly
+        with:
+          toolchain: nightly-2024-05-17
 
       - name: Cache cargo registry and build artifacts
         uses: Swatinem/rust-cache@v2
