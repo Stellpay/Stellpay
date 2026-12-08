@@ -26,7 +26,7 @@ jobs:
           workspaces: ./payment_router/fuzz
 
       - name: Install cargo-fuzz
-        run: cargo install cargo-fuzz --force
+        run: cargo install cargo-fuzz --locked --version 0.12.0
 
       - name: Run route_payments fuzz target
         run: cargo fuzz run route_payments -- -max_total_time=120
