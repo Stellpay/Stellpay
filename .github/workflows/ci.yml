@@ -2,9 +2,7 @@ name: Production Safety Checks
 
 on:
   push:
-    branches: [ "main" ]
   pull_request:
-    branches: [ "main" ]
 
 jobs:
   backend-checks:
@@ -26,7 +24,7 @@ jobs:
 
 
       - name: Install Backend Dependencies
-        run: npm install
+        run: npm ci
 
       # Run the full suite with coverage so the thresholds in package.json
       # fail the build whenever coverage regresses below the floor.
@@ -67,7 +65,10 @@ jobs:
           cache-dependency-path: ./payment-dashboard/package-lock.json
           
       - name: Install Frontend Dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
         
+      - name: Lint Frontend
+        run: npm run lint
+
       - name: Verify Vite Build (Catches Vercel Crashes)
         run: npm run build

@@ -98,12 +98,18 @@ node - "$PACKAGE_DIR/src/index.ts" "$PACKAGE_NAME" <<'EOF'
 const fs = require("fs");
 const [filePath, name] = process.argv.slice(2);
 let src = fs.readFileSync(filePath, "utf8");
+// Strip generator-added trailing whitespace so generated diffs are deterministic.
+src = src.replace(/[ \t]+$/gm, "");
+src = src.replace(
+  /\n\/\*\*\n\s*\* Known deployments of the payment_router contract\.[\s\S]*?export const networks = \{[\s\S]*?\n\} as const;\s*$/m,
+  "\n",
+);
 if (!src.includes("export const networks")) {
   const networks = `\n/**\n * Known deployments of the payment_router contract. The WASM-based generator\n * cannot emit these (it has no network context), so scripts/generate-bindings.sh\n * injects them after generation.\n */\nexport const networks = {\n  testnet: {\n    networkPassphrase: "Test SDF Network ; September 2015",\n    contractId: "CDNQ7OMHIFOLZHOKWQLOGDW7CF3DRMKXJC6OULNGNBWF4O4NO2NEIGER",\n  },\n} as const;\n`;
-  const marker = 'window.Buffer = window.Buffer || Buffer;\n}';
-  const idx = src.indexOf(marker);
-  if (idx !== -1) {
-    src = src.slice(0, idx + marker.length) + networks + src.slice(idx + marker.length);
+  const marker = /window\.Buffer = window\.Buffer \|\| Buffer;\r?\n\}/;
+  const match = src.match(marker);
+  if (match) {
+    src = src.replace(marker, `${match[0]}${networks}`);
   } else {
     src += networks;
   }

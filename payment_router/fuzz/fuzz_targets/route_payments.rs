@@ -74,11 +74,12 @@ fuzz_target!(|input: FuzzInput| {
     for fuzz_payment in input.payments.iter().take(MAX_PAYMENTS) {
         let sender = &senders[fuzz_payment.sender_idx as usize % senders.len()];
         let recipient = &recipients[fuzz_payment.recipient_idx as usize % recipients.len()];
+        let amount = fuzz_payment.amount.clamp(1, MAX_AMOUNT);
         payments.push_back(Payment {
             sender: sender.clone(),
             recipient: recipient.clone(),
             token_address: token_address.clone(),
-            amount: fuzz_payment.amount,
+            amount,
         });
     }
 

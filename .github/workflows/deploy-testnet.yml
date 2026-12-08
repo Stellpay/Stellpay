@@ -25,14 +25,21 @@ jobs:
         with:
           workspaces: ./payment_router
 
-      - name: Install Stellar CLI
-        run: cargo install --locked stellar-cli
+      - name: Install Stellar CLI (pinned)
+        run: |
+          curl --fail --location --retry 5 --output /tmp/stellar-cli.tar.gz \
+            "https://github.com/stellar/stellar-cli/releases/download/v27.1.0/stellar-cli-27.1.0-x86_64-unknown-linux-gnu.tar.gz"
+          tar -xzf /tmp/stellar-cli.tar.gz -C /tmp
+          chmod +x /tmp/stellar
+          /tmp/stellar --version
 
       - name: Build contract to WASM
         run: cargo build --target wasm32-unknown-unknown --release
 
       - name: Deploy to Testnet
         run: |
+          export PATH="/tmp:$PATH"
+
           # Generate deployer keypair
           stellar keys generate deployer --network testnet
           

@@ -810,7 +810,6 @@ name = "payment_router"
 version = "0.1.0"
 dependencies = [
  "arbitrary",
- "derive_arbitrary",
  "proptest",
  "soroban-sdk",
 ]

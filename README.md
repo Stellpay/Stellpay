@@ -251,11 +251,12 @@ for step-by-step verification examples in Node.js, Python, and Go.
 ## Tests
 
 ```bash
-# frontend
+# frontend checks
 cd payment-dashboard
-npm test
+npm run lint
+npm run build
 
-# server
+# server tests
 cd ../stellar-payment-platform
 npm test
 
